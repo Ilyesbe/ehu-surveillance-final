@@ -2,7 +2,6 @@
 
 import { signIn } from "@/lib/auth"
 import { AuthError } from "next-auth"
-import { isRedirectError } from "next/dist/client/components/redirect-error"
 
 export async function loginAction(formData: FormData) {
   const email = formData.get("email") as string
@@ -16,13 +15,15 @@ export async function loginAction(formData: FormData) {
     await signIn("credentials", {
       email,
       password,
-      redirect: false,
+      redirectTo: "/dashboard",
     })
+    // signIn will throw a NEXT_REDIRECT — this line is never reached on success
     return { success: true, error: null }
   } catch (error) {
-    if (isRedirectError(error)) {
-      // signIn with redirect:false shouldn't redirect, but just in case
-      return { success: true, error: null }
+    // NextAuth v5 uses redirect() internally, which throws a special error.
+    // We MUST re-throw it so Next.js can process the redirect and set cookies.
+    if (error instanceof Error && error.message === "NEXT_REDIRECT") {
+      throw error
     }
     if (error instanceof AuthError) {
       return { success: false, error: "Email ou mot de passe incorrect." }

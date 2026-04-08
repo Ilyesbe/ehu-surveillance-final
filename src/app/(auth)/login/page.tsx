@@ -35,10 +35,7 @@ export default function LoginPage() {
     formData.append("email", data.email)
     formData.append("password", data.password)
     const result = await loginAction(formData)
-    if (result.success) {
-      window.location.href = "/dashboard"
-      return
-    }
+    // On success, signIn redirects server-side (this code only runs on failure)
     setError(result.error || "Une erreur est survenue.")
     setLoading(false)
   }
