@@ -79,17 +79,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    authorized({ auth, request: { nextUrl } }) {
-      const isLoggedIn = !!auth?.user
-      const isPublic = ["/login", "/forgot-password", "/reset-password"].some(
-        (r) => nextUrl.pathname.startsWith(r)
-      )
-      if (!isLoggedIn && !isPublic) return false // redirects to signIn page
-      if (isLoggedIn && nextUrl.pathname === "/") {
-        return Response.redirect(new URL("/dashboard", nextUrl))
-      }
-      return true
-    },
     jwt({ token, user }) {
       if (user) {
         token.id = user.id
